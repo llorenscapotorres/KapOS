@@ -12,6 +12,12 @@
       "type": "shell",
       "command": "sh ${workspaceFolder}/hardware/build.sh && ${workspaceFolder}/tools/hdl/HardwareSimulator.sh ${workspaceFolder}/hardware/build/${fileBasename}",
       "problemMatcher": []
+    },
+    {
+      "label": "Test All",
+      "type": "shell",
+      "command": "sh ${workspaceFolder}/hardware/test_all.sh",
+      "problemMatcher": []
     }
   ]
 }
