@@ -1,0 +1,19 @@
+CHIP GP4 {
+    IN a[4], b[4];
+    OUT p[4], g[4], G, P;
+
+    PARTS:
+    HalfAdder(a=a[0], b=b[0], sum=p[0], sum=p0, carry=g[0], carry=g0);
+    HalfAdder(a=a[1], b=b[1], sum=p[1], sum=p1, carry=g[1], carry=g1);
+    HalfAdder(a=a[2], b=b[2], sum=p[2], sum=p2, carry=g[2], carry=g2);
+    HalfAdder(a=a[3], b=b[3], sum=p[3], sum=p3, carry=g[3], carry=g3);
+
+    // G = g3 | p3&g2 | p3&p2&g1 | p3&p2&p1&g0
+    And(a=p3, b=g2, out=p3g2);
+    And3(a=p3, b=p2, c=g1, out=p3p2g1);
+    And4(a=p3, b=p2, c=p1, d=g0, out=p3p2p1g0);
+    Or4(a=g3, b=p3g2, c=p3p2g1, d=p3p2p1g0, out=G);
+
+    // P = p3&p2&p1&p0
+    And4(a=p3, b=p2, c=p1, d=p0, out=P);
+}

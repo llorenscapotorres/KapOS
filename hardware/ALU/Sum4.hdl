@@ -1,0 +1,26 @@
+CHIP Sum4 {
+    IN p[4], g[4], cin;
+    OUT sum[4], c3;
+
+    PARTS:
+    // c1 = g0 | p0&cin
+    And(a=p[0], b=cin, out=p0c);
+    Or(a=g[0], b=p0c, out=c1);
+
+    // c2 = g1 | p1&g0 | p1&p0&cin
+    And(a=p[1], b=g[0], out=p1g0);
+    And3(a=p[1], b=p[0], c=cin, out=p1p0c);
+    Or3(a=g[1], b=p1g0, c=p1p0c, out=c2);
+
+    // c3 = g2 | p2&g1 | p2&p1&g0 | p2&p1&p0&cin
+    And(a=p[2], b=g[1], out=p2g1);
+    And3(a=p[2], b=p[1], c=g[0], out=p2p1g0);
+    And4(a=p[2], b=p[1], c=p[0], d=cin, out=p2p1p0c);
+    Or4(a=g[2], b=p2g1, c=p2p1g0, d=p2p1p0c, out=c3, out=c3i);
+
+    // sum[i] = p[i] ^ c[i], con c0 = cin
+    Xor(a=p[0], b=cin, out=sum[0]);
+    Xor(a=p[1], b=c1,  out=sum[1]);
+    Xor(a=p[2], b=c2,  out=sum[2]);
+    Xor(a=p[3], b=c3i, out=sum[3]);
+}

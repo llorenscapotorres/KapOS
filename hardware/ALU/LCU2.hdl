@@ -1,0 +1,14 @@
+CHIP LCU2 {
+    IN G0, P0, G1, P1, cin;
+    OUT c4, c8;
+
+    PARTS:
+    // c4 = G0 | P0&cin
+    And(a=P0, b=cin, out=P0c);
+    Or(a=G0, b=P0c, out=c4);
+
+    // c8 = G1 | P1&G0 | P1&P0&cin
+    And(a=P1, b=G0, out=P1G0);
+    And3(a=P1, b=P0, c=cin, out=P1P0c);
+    Or3(a=G1, b=P1G0, c=P1P0c, out=c8);
+}
