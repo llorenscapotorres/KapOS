@@ -1,0 +1,37 @@
+CHIP ALU8 {
+    IN x[8], y[8], op[3];
+    OUT out[8], ov, cout, zr, ng;
+
+    PARTS:
+    // Decodificación de op
+    Not(in=op[2], out=nop2);
+    Not(in=op[1], out=nop1);
+    And(a=nop2, b=nop1, out=isArith);   // ADD (000) o SUB (001)
+    And(a=isArith, b=op[0], out=sub);   // solo SUB (001)
+
+    // y ^ sub: invierte y en la resta
+    Xor8(a=y, b[0]=sub, b[1]=sub, b[2]=sub, b[3]=sub,
+              b[4]=sub, b[5]=sub, b[6]=sub, b[7]=sub, out=yx);
+
+    // x + (y ^ sub) + sub
+    Adder8(a=x, b=yx, cin=sub, sum=sumOut, c7=c7, c8=c8);
+
+    // Unidad lógica
+    And8(a=x, b=y, out=andOut);
+    Or8(a=x, b=y, out=orOut);
+    Xor8(a=x, b=y, out=xorOut);
+    Not8(in=x, out=notOut);
+
+    // Selección por op; ng es el bit 7 de la salida
+    Mux8Way8(a=sumOut, b=sumOut, c=andOut, d=orOut, e=xorOut, f=notOut,
+             g=false, h=false, sel=op, out=out, out=res, out[7]=ng);
+
+    // zr = 1 si los 8 bits valen 0
+    Or8Way(in=res, out=nz);
+    Not(in=nz, out=zr);
+
+    // ov y cout, solo en ADD y SUB
+    Xor(a=c7, b=c8, out=ovRaw);
+    And(a=ovRaw, b=isArith, out=ov);
+    And(a=c8, b=isArith, out=cout);
+}
