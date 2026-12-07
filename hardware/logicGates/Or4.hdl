@@ -1,0 +1,10 @@
+/** 4-input Or: out = a | b | c | d */
+CHIP Or4 {
+    IN a, b, c, d;
+    OUT out;
+
+    PARTS:
+    Or(a=a, b=b, out=ab);
+    Or(a=c, b=d, out=cd);
+    Or(a=ab, b=cd, out=out);
+}

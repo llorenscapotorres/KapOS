@@ -1,0 +1,9 @@
+/** 3-input And: out = a & b & c */
+CHIP And3 {
+    IN a, b, c;
+    OUT out;
+
+    PARTS:
+    And(a=a, b=b, out=ab);
+    And(a=ab, b=c, out=out);
+}
