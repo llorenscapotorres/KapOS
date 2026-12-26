@@ -3,9 +3,19 @@ CHIP Adder8 {
     OUT sum[8], c7, c8;
 
     PARTS:
+    // Step 1: per bit, p = a XOR b (propagate) and g = a AND b (generate).
+    // Per block: G = "the block creates a carry by itself",
+    //            P = "the block passes the carry-in through to its carry-out".
     GP4(a=a[0..3], b=b[0..3], p=pLo, g=gLo, G=G0, P=P0);
     GP4(a=a[4..7], b=b[4..7], p=pHi, g=gHi, G=G1, P=P1);
+
+    // Step 2: carries between blocks, computed directly from G, P and cin
+    // (no waiting for the low nibble to finish adding).
+    //   c4 = G0 | P0*cin               carry into bit 4
+    //   c8 = G1 | P1*G0 | P1*P0*cin    carry out of bit 7
     LCU2(G0=G0, P0=P0, G1=G1, P1=P1, cin=cin, c4=c4, c8=c8);
+
+    // Step 3: the sums. Each Sum4 gets the carry it needs from the step above.
     Sum4(p=pLo, g=gLo, cin=cin, sum=sum[0..3]);
     Sum4(p=pHi, g=gHi, cin=c4,  sum=sum[4..7], c3=c7);
 }
